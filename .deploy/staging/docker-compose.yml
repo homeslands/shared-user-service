@@ -110,6 +110,9 @@ services:
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
       JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY}
 
+      # Phone number blacklist
+      PHONE_NUMBER_BLACKLIST_HASH_SECRET: ${PHONE_NUMBER_BLACKLIST_HASH_SECRET}
+
       TZ: Asia/Ho_Chi_Minh
 
     deploy:
