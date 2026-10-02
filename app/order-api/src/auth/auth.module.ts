@@ -25,6 +25,7 @@ import { RegisterOtpToken } from './entity/register-otp-token.entity';
 import { ZaloOaConnectorModule } from 'src/zalo-oa-connector/zalo-oa-connector.module';
 import { SharedModule } from 'src/shared/shared.module';
 import { DomainEventsModule } from 'src/domain-events/domain-events.module';
+import { PhoneNumberBlacklistModule } from 'src/phone-number-blacklist/phone-number-blacklist.module';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { DomainEventsModule } from 'src/domain-events/domain-events.module';
     ZaloOaConnectorModule,
     SharedModule,
     DomainEventsModule,
+    PhoneNumberBlacklistModule,
   ],
   controllers: [AuthController],
   providers: [AuthService, LocalStrategy, JwtStrategy, AuthProfile, AuthUtils],

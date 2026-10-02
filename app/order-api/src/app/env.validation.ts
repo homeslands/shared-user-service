@@ -103,6 +103,9 @@ class EnvironmentVariables {
 
   @IsNotEmpty()
   JWT_PUBLIC_KEY: string;
+
+  @IsNotEmpty()
+  PHONE_NUMBER_BLACKLIST_HASH_SECRET: string;
 }
 
 export function validate(config: Record<string, unknown>) {

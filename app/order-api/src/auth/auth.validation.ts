@@ -69,6 +69,7 @@ export const REGISTER_OTP_RESEND_TOO_SOON = 'REGISTER_OTP_RESEND_TOO_SOON';
 export const REGISTER_OTP_MAX_ATTEMPTS_EXCEEDED =
   'REGISTER_OTP_MAX_ATTEMPTS_EXCEEDED';
 export const ERROR_COMPLETE_REGISTER = 'ERROR_COMPLETE_REGISTER';
+export const INVALID_PHONENUMBER_FORMAT = 'INVALID_PHONENUMBER_FORMAT';
 
 export type TAuthErrorCodeKey =
   | typeof INVALID_PHONENUMBER
@@ -123,7 +124,8 @@ export type TAuthErrorCodeKey =
   | typeof REGISTER_OTP_INVALID
   | typeof REGISTER_OTP_RESEND_TOO_SOON
   | typeof REGISTER_OTP_MAX_ATTEMPTS_EXCEEDED
-  | typeof ERROR_COMPLETE_REGISTER;
+  | typeof ERROR_COMPLETE_REGISTER
+  | typeof INVALID_PHONENUMBER_FORMAT;
 
 export type TAuthErrorCode = Record<TAuthErrorCodeKey, TErrorCodeValue>;
 
@@ -265,5 +267,9 @@ export const AuthValidation: TAuthErrorCode = {
   ERROR_COMPLETE_REGISTER: createErrorCode(
     119052,
     'Error when completing registration',
+  ),
+  INVALID_PHONENUMBER_FORMAT: createErrorCode(
+    119053,
+    'Phone number must be 10 digits and start with 0',
   ),
 };

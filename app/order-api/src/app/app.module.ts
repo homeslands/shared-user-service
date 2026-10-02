@@ -41,6 +41,7 @@ import { MembershipCardModule } from 'src/membership-card/membership-card.module
 
 import { TestModule } from 'src/test/test.module';
 import { DomainEventsModule } from 'src/domain-events/domain-events.module';
+import { PhoneNumberBlacklistModule } from 'src/phone-number-blacklist/phone-number-blacklist.module';
 @Module({
   imports: [
     BullModule.forRootAsync({
@@ -100,6 +101,7 @@ import { DomainEventsModule } from 'src/domain-events/domain-events.module';
     MembershipCardModule,
     TestModule,
     DomainEventsModule,
+    PhoneNumberBlacklistModule,
   ],
   controllers: [AppController],
   providers: [
