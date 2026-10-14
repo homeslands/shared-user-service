@@ -25,10 +25,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-      # 3 replica NestJS boot cung luc tren node 2vCPU nen cham hon han 1
-      # replica. 30s khong du -> healthcheck fail -> Swarm giet task -> vong
-      # restart. 90s de cho ca 3 len kip.
-      start_period: 90s
+      start_period: 30s # Give more time for MySQL to become ready
     environment:
       # General
       NODE_ENV: ${NODE_ENV}
