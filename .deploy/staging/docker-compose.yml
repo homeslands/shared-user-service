@@ -25,7 +25,10 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-      start_period: 30s # Give more time for MySQL to become ready
+      # 3 replica NestJS boot cung luc tren node 2vCPU nen cham hon han 1
+      # replica. 30s khong du -> healthcheck fail -> Swarm giet task -> vong
+      # restart. 90s de cho ca 3 len kip.
+      start_period: 90s
     environment:
       # General
       NODE_ENV: ${NODE_ENV}
@@ -116,7 +119,10 @@ services:
       TZ: Asia/Ho_Chi_Minh
 
     deploy:
-      replicas: 1
+      # Giong cloud (3 replica) de staging la ban sao kiem chung duoc: nhieu
+      # replica moi tai hien duoc canh nginx round-robin vao mot replica da
+      # hong trong khi cac replica khac van khoe.
+      replicas: 3
       restart_policy:
         condition: on-failure
       update_config:
