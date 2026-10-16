@@ -7,6 +7,7 @@ import { AppService } from './app.service';
 import { AppController } from './app.controller';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { HttpExceptionFilter } from './http-exception.filter';
+import { ErrorContextInterceptor } from './error-context.interceptor';
 import { FileModule } from 'src/file/file.module';
 import { HealthModule } from 'src/health/health.module';
 import { AutomapperModule } from '@automapper/nestjs';
@@ -107,6 +108,13 @@ import { PhoneNumberBlacklistModule } from 'src/phone-number-blacklist/phone-num
   providers: [
     AppService,
     AppSubscriber,
+    {
+      // Gan context [Controller.handler] + route vao moi loi thoat ra tu
+      // controller. Khong co no, loi khong phai HttpException chi hien
+      // `[ExceptionsHandler] read ECONNRESET` - khong biet endpoint nao.
+      provide: APP_INTERCEPTOR,
+      useClass: ErrorContextInterceptor,
+    },
     {
       provide: APP_FILTER,
       useClass: HttpExceptionFilter,
