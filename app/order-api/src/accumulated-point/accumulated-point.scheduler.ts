@@ -3,6 +3,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
 import { AccumulatedPointService } from './accumulated-point.service';
 import { AccumulatedPointTransactionType } from './accumulated-point.constants';
+import { LogMethod } from 'src/helper/log-method.decorator';
 
 // Step 6.8 (QD11, architect-http.md 1.8 point 6): a reservation always ends.
 // The calling services cancel a reservation when someone acts (edit or cancel
@@ -26,6 +27,7 @@ export class AccumulatedPointScheduler {
   ) {}
 
   @Cron(CronExpression.EVERY_MINUTE)
+  @LogMethod()
   async releaseExpiredReservations(): Promise<void> {
     const context = `${AccumulatedPointScheduler.name}.${this.releaseExpiredReservations.name}`;
     // A run longer than a minute is not overlapped by the next one.

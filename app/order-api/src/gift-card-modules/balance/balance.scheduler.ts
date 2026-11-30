@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
 import { WINSTON_MODULE_NEST_PROVIDER } from "nest-winston";
 import { SharedBalanceService } from "src/shared/services/shared-balance.service";
+import { LogMethod } from 'src/helper/log-method.decorator';
 
 @Injectable()
 export class BalanceScheduler {
@@ -12,6 +13,7 @@ export class BalanceScheduler {
     }
 
     @Cron("0 0 * * * *") // Run every 1 hour
+    @LogMethod()
     async creatingBalanceForExistingUsersTask() {
         const context = `${BalanceScheduler.name}.${this.creatingBalanceForExistingUsersTask.name}`;
         this.logger.log(`RUNNING creating balance for existing users task`, context);
