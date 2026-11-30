@@ -14,6 +14,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { DistributeLockJobKey, QueueRegisterKey } from 'src/app/app.constants';
 import Redlock from 'redlock';
+import { LogMethod } from 'src/helper/log-method.decorator';
 
 // What one run of the birthday producer did (returned by the manual trigger
 // route POST /user/birthday/trigger).
@@ -43,6 +44,7 @@ export class UserScheduler {
   }
 
   @Cron(CronExpression.EVERY_DAY_AT_3AM)
+  @LogMethod()
   async updateUserRole() {
     const context = `${UserScheduler.name}.${this.updateUserRole.name}`;
     this.logger.log(`Update user role`, context);
@@ -158,6 +160,7 @@ export class UserScheduler {
   // step 6.15, through CampaignService and a consumer of its own) is the
   // consumer's job from now on.
   @Cron(CronExpression.EVERY_DAY_AT_5PM)
+  @LogMethod()
   async BirthdayStrategyScheduler(): Promise<BirthdayProducerRun> {
     const context = `${UserScheduler.name}.${this.BirthdayStrategyScheduler.name}`;
 

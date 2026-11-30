@@ -84,6 +84,7 @@ import { ZaloOaConnectorValidation } from 'src/zalo-oa-connector/zalo-oa-connect
 import { ZaloOaConnectorHistory } from 'src/zalo-oa-connector/entity/zalo-oa-connector-history.entity';
 import { VerificationMethod } from './auth.constants';
 import { SharedBalanceService } from 'src/shared/services/shared-balance.service';
+import { PhoneNumberBlacklistService } from 'src/phone-number-blacklist/phone-number-blacklist.service';
 import { UserRequirement } from 'src/user/user-requirement.entity';
 import { UserEventPublisher } from 'src/domain-events/user-event.publisher';
 import {
@@ -133,6 +134,7 @@ export class AuthService {
     private readonly sharedBalanceService: SharedBalanceService,
     // Buoc 9.3: phat `user.created` sau khi tao user (ban-va-quen).
     private readonly userEventPublisher: UserEventPublisher,
+    private readonly phoneNumberBlacklistService: PhoneNumberBlacklistService,
   ) {
     this.saltOfRounds = this.configService.get<number>('SALT_ROUNDS');
     this.duration = this.configService.get<number>('DURATION');
@@ -1625,6 +1627,10 @@ export class AuthService {
       context,
     );
 
+    await this.phoneNumberBlacklistService.validateNotBlacklisted(
+      requestData.phonenumber,
+    );
+
     const existingUser = await this.userRepository.findOne({
       where: { phonenumber: requestData.phonenumber },
     });
@@ -1762,6 +1768,10 @@ export class AuthService {
       context,
     );
 
+    await this.phoneNumberBlacklistService.validateNotBlacklisted(
+      requestData.phonenumber,
+    );
+
     const registerOtpToken = await this.registerOtpTokenRepository.findOne({
       where: {
         phonenumber: requestData.phonenumber,
@@ -1893,6 +1903,12 @@ export class AuthService {
     this.logger.log(
       `Request complete register for ${requestData.phonenumber}`,
       context,
+    );
+
+    // Checked again here, the OTP token may have been issued before the phone
+    // number was blacklisted
+    await this.phoneNumberBlacklistService.validateNotBlacklisted(
+      requestData.phonenumber,
     );
 
     const registerOtpToken = await this.registerOtpTokenRepository.findOne({
@@ -2033,6 +2049,11 @@ export class AuthService {
     requestData: RegisterAuthRequestDto,
   ): Promise<RegisterAuthResponseDto> {
     const context = `${AuthService.name}.${this.register.name}`;
+
+    await this.phoneNumberBlacklistService.validateNotBlacklisted(
+      requestData.phonenumber,
+    );
+
     const userExists = await this.userRepository.findOne({
       where: {
         phonenumber: requestData.phonenumber,
@@ -2225,6 +2246,10 @@ export class AuthService {
       );
     }
 
+    // Keep the phone number before it is wiped from the user row, it is needed
+    // to build the blacklist hash below
+    const deletedPhoneNumber = user.phonenumber;
+
     user.phonenumber = uuidv4().replace(/-/g, '').slice(0, 20);
     user.firstName = null;
     user.lastName = null;
@@ -2235,16 +2260,27 @@ export class AuthService {
     user.image = null;
     user.isActive = false;
 
-    try {
-      await this.userRepository.save(user);
-      this.logger.log(`User ${currentUser.userId} deleted account`, context);
-    } catch (error) {
-      this.logger.error(
-        `Error when deleting account: ${error.message}`,
-        error.stack,
-        context,
-      );
-      throw new AuthException(AuthValidation.ERROR_DELETE_ACCOUNT);
-    }
+    await this.transactionManagerService.execute<void>(
+      async (manager) => {
+        await manager.save(user);
+        // Same transaction as the wipe: the plain phone number only exists in
+        // memory at this point, so a failed insert must roll the wipe back
+        await this.phoneNumberBlacklistService.block(
+          deletedPhoneNumber,
+          manager,
+        );
+      },
+      () => {
+        this.logger.log(`User ${currentUser.userId} deleted account`, context);
+      },
+      (error) => {
+        this.logger.error(
+          `Error when deleting account: ${error.message}`,
+          error.stack,
+          context,
+        );
+        throw new AuthException(AuthValidation.ERROR_DELETE_ACCOUNT);
+      },
+    );
   }
 }

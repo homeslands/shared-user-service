@@ -7,6 +7,7 @@ import { CHECK_MEMBERSHIP_CARD_EXPIRED_JOB } from './membership-card.constants';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { TransactionManagerService } from 'src/db/transaction-manager.service';
 import _ from 'lodash';
+import { LogMethod } from 'src/helper/log-method.decorator';
 
 @Injectable()
 export class MembershipCardScheduler {
@@ -21,6 +22,7 @@ export class MembershipCardScheduler {
   @Cron(CronExpression.EVERY_DAY_AT_1AM, {
     name: CHECK_MEMBERSHIP_CARD_EXPIRED_JOB,
   })
+  @LogMethod()
   async checkMembershipCardExpired() {
     const context = `${MembershipCardScheduler.name}.${this.checkMembershipCardExpired.name}`;
     this.logger.log(`Checking membership card expired`, context);

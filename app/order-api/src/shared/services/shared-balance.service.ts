@@ -10,8 +10,10 @@ import { User } from 'src/user/user.entity';
 import { AuthException } from 'src/auth/auth.exception';
 import { AuthValidation } from 'src/auth/auth.validation';
 import { BalanceLookup } from 'src/gift-card-modules/balance/balance-lookup.interface';
+import { LogAllMethods } from 'src/helper/log-method.decorator';
 
 @Injectable()
+@LogAllMethods()
 export class SharedBalanceService {
   constructor(
     @InjectRepository(Balance)

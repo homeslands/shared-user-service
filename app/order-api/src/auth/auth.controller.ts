@@ -25,8 +25,8 @@ import {
   InitiateRegisterResponseDto,
   LoginAuthRequestDto,
   LoginAuthResponseDto,
-  RegisterAuthRequestDto,
-  RegisterAuthResponseDto,
+  // RegisterAuthRequestDto,
+  // RegisterAuthResponseDto,
   ResendRegisterOtpRequestDto,
   UpdateAuthProfileRequestDto,
   InitiateVerifyEmailRequestDto,
@@ -153,28 +153,28 @@ export class AuthController {
     } as AppResponseDto<LoginAuthResponseDto>;
   }
 
-  @HttpCode(HttpStatus.CREATED)
-  @Post('register')
-  @Public()
-  @ApiOperation({ summary: 'Register account' })
-  @ApiUnauthorizedResponse({ description: 'Invalid credentials' })
-  @ApiResponseWithType({
-    type: RegisterAuthResponseDto,
-    description: 'Register successful',
-  })
-  async register(
-    @Body(new ValidationPipe({ transform: true }))
-    requestData: RegisterAuthRequestDto,
-  ) {
-    const result = await this.authService.register(requestData);
-    const response = {
-      message: 'Registration successful',
-      statusCode: HttpStatus.CREATED,
-      timestamp: new Date().toISOString(),
-      result,
-    } as AppResponseDto<RegisterAuthResponseDto>;
-    return response;
-  }
+  // @HttpCode(HttpStatus.CREATED)
+  // @Post('register')
+  // @Public()
+  // @ApiOperation({ summary: 'Register account' })
+  // @ApiUnauthorizedResponse({ description: 'Invalid credentials' })
+  // @ApiResponseWithType({
+  //   type: RegisterAuthResponseDto,
+  //   description: 'Register successful',
+  // })
+  // async register(
+  //   @Body(new ValidationPipe({ transform: true }))
+  //   requestData: RegisterAuthRequestDto,
+  // ) {
+  //   const result = await this.authService.register(requestData);
+  //   const response = {
+  //     message: 'Registration successful',
+  //     statusCode: HttpStatus.CREATED,
+  //     timestamp: new Date().toISOString(),
+  //     result,
+  //   } as AppResponseDto<RegisterAuthResponseDto>;
+  //   return response;
+  // }
 
   @HttpCode(HttpStatus.OK)
   @Post('initiate-verify-email')

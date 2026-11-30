@@ -6,6 +6,7 @@ import { BalanceValidation } from 'src/gift-card-modules/balance/balance.validat
 import { PointTransactionValidation } from 'src/gift-card-modules/point-transaction/point-transaction.validation';
 import { MembershipCardValidation } from 'src/membership-card/membership-card.validation';
 import { PermissionValidation } from 'src/permission/permission.validation';
+import { PhoneNumberBlacklistValidation } from 'src/phone-number-blacklist/phone-number-blacklist.validation';
 import { RoleValidation } from 'src/role/role.validation';
 import { SystemConfigValidation } from 'src/system-config/system-config.validation';
 import { UserValidation } from 'src/user/user.validation';
@@ -38,6 +39,7 @@ export const AppValidation: TErrorCode = {
   ...ZaloOaConnectorValidation,
   ...PointTransactionValidation,
   ...MembershipCardValidation,
+  ...PhoneNumberBlacklistValidation,
 };
 
 const errorCodeKeys = Object.keys(AppValidation);

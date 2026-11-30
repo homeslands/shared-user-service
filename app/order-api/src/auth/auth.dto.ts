@@ -14,10 +14,11 @@ import {
   // INVALID_LASTNAME,
   INVALID_PASSWORD,
   INVALID_PHONENUMBER,
+  INVALID_PHONENUMBER_FORMAT,
 } from './auth.validation';
 import { AutoMap } from '@automapper/classes';
 import { RoleResponseDto } from 'src/role/role.dto';
-import { VerificationMethod } from './auth.constants';
+import { VerificationMethod, VN_PHONE_NUMBER_REGEX } from './auth.constants';
 import { UserRequirementResponseDto } from 'src/user/user.dto';
 
 export class LoginAuthRequestDto {
@@ -308,6 +309,7 @@ export class RegisterAuthResponseDto {
 export class InitiateRegisterRequestDto {
   @ApiProperty({ example: '0376295216' })
   @IsNotEmpty({ message: INVALID_PHONENUMBER })
+  @Matches(VN_PHONE_NUMBER_REGEX, { message: INVALID_PHONENUMBER_FORMAT })
   phonenumber: string;
 }
 
@@ -320,12 +322,14 @@ export class InitiateRegisterResponseDto {
 export class ResendRegisterOtpRequestDto {
   @ApiProperty({ example: '0376295216' })
   @IsNotEmpty({ message: INVALID_PHONENUMBER })
+  @Matches(VN_PHONE_NUMBER_REGEX, { message: INVALID_PHONENUMBER_FORMAT })
   phonenumber: string;
 }
 
 export class CompleteRegisterRequestDto {
   @ApiProperty({ example: '0376295216' })
   @IsNotEmpty({ message: INVALID_PHONENUMBER })
+  @Matches(VN_PHONE_NUMBER_REGEX, { message: INVALID_PHONENUMBER_FORMAT })
   phonenumber: string;
 
   @ApiProperty({ example: 'A1B2C3' })
